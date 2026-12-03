@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>මගේ AI Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Noto Sans Sinhala', sans-serif; background:#212121; color:white; margin:0; text-align:center; }
+  #chat { text-align:left; max-width:650px; margin:20px auto; padding:0 15px; }
+  .msg { padding:12px 15px; border-radius:15px; margin:12px 0; line-height:1.8; }
+  .user { background:#2f2f2f; margin-left:60px; }
+  .ai { background:#1a1a1a; border:1px solid #333; }
+  input { font-family:'Noto Sans Sinhala', sans-serif; padding:14px; width:320px; border-radius:25px; border:none; background:#2f2f2f; color:white; outline:none; }
+  button { font-family:'Noto Sans Sinhala', sans-serif; padding:13px 22px; border-radius:25px; border:none; background:white; color:black; font-weight:bold; cursor:pointer; }
+</style>
+</head>
+<body>
+<h2>🤖 මගේ AI Chat</h2>
+<p style="color:#aaa;">ඔයාට ඕන දෙයක් සිංහලෙන් අහන්න</p>
+
+<div id="chat">
+  <div class="msg ai"><b>AI:</b> ආයුබෝවන්! 🙏 මම ඔයාගේ AI යාළුවා. මට මොනවද අහන්න ඕන?</div>
+</div>
+
+<br>
+<input id="input" placeholder="මෙතන සිංහලෙන් type කරන්න..." onkeydown="if(event.key==='Enter') send()">
+<button onclick="send()">යවන්න</button>
+
+<script>
+async function send(){
+  let inp = document.getElementById('input');
+  let text = inp.value.trim();
+  if(!text) return;
+  let chat = document.getElementById('chat');
+  chat.innerHTML += `<div class="msg user"><b>ඔයා:</b> ${text}</div>`;
+  inp.value = "";
+  chat.scrollTop = chat.scrollHeight;
+
+  let res = await fetch('/api/chat', {
+    method:'POST', 
+    headers:{'Content-Type':'application/json'}, 
+    body: JSON.stringify({message: text})
+  });
+  let data = await res.json();
+  chat.innerHTML += `<div class="msg ai"><b>AI:</b> ${data.reply}</div>`;
+}
+</script>
+</body>
+</html>
